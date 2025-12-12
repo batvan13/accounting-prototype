@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Приходи / Разходи</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="bg-light">
+
+  <!-- Topbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-semibold" href="index.html">Счетоводен софтуер</a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topnav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="topnav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link active" href="transactions.html">Транзакции</a></li>
+          <li class="nav-item"><a class="nav-link" href="settings.html">Настройки</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid my-4">
+    <div class="row g-3">
+      <!-- Filters -->
+      <div class="col-12 col-lg-3">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">Филтри</div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Тип</label>
+              <select class="form-select form-select-sm" id="filterType">
+                <option value="all" selected>Всички</option>
+                <option value="income">Само приходи</option>
+                <option value="expense">Само разходи</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">От дата</label>
+              <input type="date" class="form-control form-control-sm" id="filterFrom">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">До дата</label>
+              <input type="date" class="form-control form-control-sm" id="filterTo">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Търсене</label>
+              <input type="text" class="form-control form-control-sm" id="filterSearch"
+                     placeholder="доставчик / бележка">
+            </div>
+
+            <div class="d-grid gap-2">
+              <button class="btn btn-sm btn-outline-dark" id="btnApply">Приложи</button>
+              <button class="btn btn-sm btn-outline-secondary" id="btnReset">Изчисти</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="col-12 col-lg-9">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2 mb-2">
+          <div>
+            <h3 class="mb-0">Приходи / Разходи</h3>
+            <div class="text-muted small">Общ списък от фактури и касови отчети</div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-md-4">
+            <div class="card shadow-sm">
+              <div class="card-body py-2">
+                <div class="small text-muted">Приходи</div>
+                <div class="fw-semibold text-success" id="sumIncome">0.00 лв.</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="card shadow-sm">
+              <div class="card-body py-2">
+                <div class="small text-muted">Разходи</div>
+                <div class="fw-semibold text-danger" id="sumExpense">0.00 лв.</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="card shadow-sm">
+              <div class="card-body py-2">
+                <div class="small text-muted">Баланс</div>
+                <div class="fw-semibold" id="sumBalance">0.00 лв.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card shadow-sm">
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Дата</th>
+                  <th>Тип</th>
+                  <th>Описание</th>
+                  <th class="text-end">Сума</th>
+                </tr>
+              </thead>
+              <tbody id="txBody">
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-4">
+                    Няма записи
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const LS_INVOICES = "proto_invoices";
+    const LS_TX = "proto_transactions";
+
+    function loadAll() {
+      const invoices = JSON.parse(localStorage.getItem(LS_INVOICES) || "[]")
+        .map(i => ({
+          date: i.date,
+          type: "expense",
+          title: i.supplier.name,
+          note: i.note || "",
+          amount: i.total
+        }));
+
+      const tx = JSON.parse(localStorage.getItem(LS_TX) || "[]");
+
+      return [...invoices, ...tx];
+    }
+
+    const tbody = document.getElementById("txBody");
+    const sumIncomeEl = document.getElementById("sumIncome");
+    const sumExpenseEl = document.getElementById("sumExpense");
+    const sumBalanceEl = document.getElementById("sumBalance");
+
+    function render(list) {
+      tbody.innerHTML = "";
+      let inc = 0, exp = 0;
+
+      if (!list.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="text-center text-muted py-4">Няма записи</td>
+          </tr>`;
+      }
+
+      list.forEach(t => {
+        if (t.type === "income") inc += t.amount;
+        else exp += t.amount;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${t.date}</td>
+          <td>
+            <span class="badge ${t.type === "income" ? "text-bg-success" : "text-bg-danger"}">
+              ${t.type === "income" ? "Приход" : "Разход"}
+            </span>
+          </td>
+          <td>${t.title}${t.note ? " – " + t.note : ""}</td>
+          <td class="text-end fw-semibold">
+            ${t.amount.toFixed(2)} лв.
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      sumIncomeEl.textContent = inc.toFixed(2) + " лв.";
+      sumExpenseEl.textContent = exp.toFixed(2) + " лв.";
+      sumBalanceEl.textContent = (inc - exp).toFixed(2) + " лв.";
+      sumBalanceEl.className = "fw-semibold " + ((inc - exp) >= 0 ? "text-success" : "text-danger");
+    }
+
+    function applyFilters() {
+      let list = loadAll();
+
+      const type = document.getElementById("filterType").value;
+      const from = document.getElementById("filterFrom").value;
+      const to = document.getElementById("filterTo").value;
+      const q = document.getElementById("filterSearch").value.toLowerCase();
+
+      if (type !== "all") {
+        list = list.filter(t => t.type === type);
+      }
+      if (from) list = list.filter(t => t.date >= from);
+      if (to) list = list.filter(t => t.date <= to);
+      if (q) {
+        list = list.filter(t =>
+          t.title.toLowerCase().includes(q) ||
+          (t.note || "").toLowerCase().includes(q)
+        );
+      }
+
+      render(list);
+    }
+
+    document.getElementById("btnApply").addEventListener("click", applyFilters);
+    document.getElementById("btnReset").addEventListener("click", () => {
+      document.getElementById("filterType").value = "all";
+      document.getElementById("filterFrom").value = "";
+      document.getElementById("filterTo").value = "";
+      document.getElementById("filterSearch").value = "";
+      applyFilters();
+    });
+
+    applyFilters();
+  </script>
+</body>
+</html>

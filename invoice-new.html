@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Качи фактура</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="bg-light">
+
+  <!-- Topbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-semibold" href="index.html">Счетоводен софтуер</a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topnav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="topnav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="transactions.html">Транзакции</a></li>
+          <li class="nav-item"><a class="nav-link" href="settings.html">Настройки</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-4">
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2 mb-3">
+      <div>
+        <h3 class="mb-0">Качи фактура</h3>
+        <div class="text-muted small">Добави разход с доставчик, суми и документ.</div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a href="index.html" class="btn btn-outline-secondary">← Назад</a>
+        <button class="btn btn-primary" id="btnSaveInvoice">Запиши</button>
+      </div>
+    </div>
+
+    <form id="invoiceForm" class="row g-3">
+      <!-- Document -->
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">Документ</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label">Файл (снимка/PDF)</label>
+                <input type="file" class="form-control" id="invoiceFile" accept=".pdf,image/*">
+                <div class="form-text">Прототип: файлът не се качва реално, само симулираме.</div>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label">Дата на фактура</label>
+                <input type="date" class="form-control" id="invoiceDate" required>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label">Номер</label>
+                <input type="text" class="form-control" id="invoiceNumber" placeholder="напр. 000123">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Supplier -->
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">Доставчик</div>
+          <div class="card-body">
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-md-6 position-relative">
+                <label class="form-label">Име на доставчик</label>
+                <input type="text" class="form-control" id="supplierName" placeholder="Започни да пишеш… (autocomplete)">
+                <div id="supplierSuggestions" class="list-group position-absolute w-100 d-none" style="z-index: 20;"></div>
+                <div class="form-text">Прототип: запомнените доставчици са локално (localStorage).</div>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label">ЕИК (по желание)</label>
+                <input type="text" class="form-control" id="supplierEik" placeholder="ЕИК">
+              </div>
+
+              <div class="col-12 col-md-3">
+                <button type="button" class="btn btn-outline-dark w-100" id="btnRememberSupplier">
+                  Запомни доставчика
+                </button>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Бележка (по желание)</label>
+                <input type="text" class="form-control" id="supplierNote" placeholder="напр. Гориво / Сервиз / Оператор…">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Amounts -->
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">Суми</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <label class="form-label">Обща сума</label>
+                <input type="number" step="0.01" class="form-control" id="totalAmount" required placeholder="0.00">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">ДДС (ако има)</label>
+                <input type="number" step="0.01" class="form-control" id="vatAmount" placeholder="0.00">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">Категория</label>
+                <select class="form-select" id="expenseCategory" required>
+                  <option value="" selected disabled>Избери…</option>
+                  <option value="fuel">Гориво</option>
+                  <option value="service">Сервиз/ремонт</option>
+                  <option value="insurance">Застраховка</option>
+                  <option value="taxes">Такси/данъци</option>
+                  <option value="phone">Телефон/интернет</option>
+                  <option value="other">Друго</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <div class="alert alert-secondary mb-0 small">
+                  Цел: бързо въвеждане. По-късно може да добавим “редове по артикули”, но за такси/ЕТ често стига общата сума.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions bottom -->
+      <div class="col-12">
+        <div class="d-flex gap-2 justify-content-end">
+          <a href="index.html" class="btn btn-outline-secondary">Откажи</a>
+          <button type="button" class="btn btn-primary" id="btnSaveInvoiceBottom">Запиши</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="appToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header">
+        <strong class="me-auto">Система</strong>
+        <small>сега</small>
+        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+      </div>
+      <div class="toast-body" id="toastBody">Готово.</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ---------- Helpers ----------
+    const LS_SUPPLIERS_KEY = "proto_suppliers";
+    const LS_INVOICES_KEY  = "proto_invoices";
+
+    function getSuppliers() {
+      const raw = localStorage.getItem(LS_SUPPLIERS_KEY);
+      if (raw) return JSON.parse(raw);
+
+      // initial mock list
+      const init = [
+        { name: "Shell", eik: "" },
+        { name: "Лукойл", eik: "" },
+        { name: "OMV", eik: "" },
+        { name: "Vivacom", eik: "" },
+        { name: "A1", eik: "" },
+        { name: "Yettel", eik: "" },
+        { name: "Автосервиз Иван", eik: "" }
+      ];
+      localStorage.setItem(LS_SUPPLIERS_KEY, JSON.stringify(init));
+      return init;
+    }
+
+    function saveSuppliers(list) {
+      localStorage.setItem(LS_SUPPLIERS_KEY, JSON.stringify(list));
+    }
+
+    function addInvoice(inv) {
+      const raw = localStorage.getItem(LS_INVOICES_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      list.unshift(inv);
+      localStorage.setItem(LS_INVOICES_KEY, JSON.stringify(list));
+    }
+
+    // ---------- Toast ----------
+    const toastEl = document.getElementById('appToast');
+    const toastBody = document.getElementById('toastBody');
+    const toast = toastEl ? new bootstrap.Toast(toastEl) : null;
+
+    function showToast(msg) {
+      if (!toast) return;
+      toastBody.textContent = msg;
+      toast.show();
+    }
+
+    // ---------- Default date = today ----------
+    const invoiceDate = document.getElementById("invoiceDate");
+    if (invoiceDate && !invoiceDate.value) {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      invoiceDate.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    // ---------- Supplier autocomplete ----------
+    const supplierName = document.getElementById("supplierName");
+    const supplierEik = document.getElementById("supplierEik");
+    const suggestions = document.getElementById("supplierSuggestions");
+
+    function renderSuggestions(items) {
+      suggestions.innerHTML = "";
+      if (!items.length) {
+        suggestions.classList.add("d-none");
+        return;
+      }
+      items.slice(0, 6).forEach((s) => {
+        const a = document.createElement("button");
+        a.type = "button";
+        a.className = "list-group-item list-group-item-action";
+        a.textContent = s.eik ? `${s.name} (ЕИК: ${s.eik})` : s.name;
+        a.addEventListener("click", () => {
+          supplierName.value = s.name;
+          supplierEik.value = s.eik || "";
+          suggestions.classList.add("d-none");
+        });
+        suggestions.appendChild(a);
+      });
+      suggestions.classList.remove("d-none");
+    }
+
+    supplierName.addEventListener("input", () => {
+      const q = supplierName.value.trim().toLowerCase();
+      if (q.length < 1) {
+        suggestions.classList.add("d-none");
+        return;
+      }
+      const list = getSuppliers();
+      const hits = list.filter(s => s.name.toLowerCase().includes(q));
+      renderSuggestions(hits);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!suggestions.contains(e.target) && e.target !== supplierName) {
+        suggestions.classList.add("d-none");
+      }
+    });
+
+    // ---------- Remember supplier ----------
+    document.getElementById("btnRememberSupplier").addEventListener("click", () => {
+      const name = supplierName.value.trim();
+      const eik = supplierEik.value.trim();
+      if (!name) {
+        showToast("Въведи име на доставчик, за да го запомня.");
+        return;
+      }
+
+      const list = getSuppliers();
+      const exists = list.some(s => s.name.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        showToast("Този доставчик вече е запомнен.");
+        return;
+      }
+
+      list.unshift({ name, eik });
+      saveSuppliers(list);
+      showToast("Запомних доставчика.");
+    });
+
+    // ---------- Save invoice ----------
+    function saveInvoice() {
+      const date = document.getElementById("invoiceDate").value;
+      const number = document.getElementById("invoiceNumber").value.trim();
+      const supName = supplierName.value.trim();
+      const supEik = supplierEik.value.trim();
+      const note = document.getElementById("supplierNote").value.trim();
+      const total = document.getElementById("totalAmount").value;
+      const vat = document.getElementById("vatAmount").value || "0";
+      const cat = document.getElementById("expenseCategory").value;
+
+      if (!date || !supName || !total || !cat) {
+        showToast("Моля попълни: дата, доставчик, обща сума и категория.");
+        return;
+      }
+
+      addInvoice({
+        id: crypto.randomUUID(),
+        type: "expense",
+        source: "invoice",
+        date,
+        number,
+        supplier: { name: supName, eik: supEik },
+        note,
+        total: Number(total),
+        vat: Number(vat),
+        category: cat,
+        createdAt: new Date().toISOString()
+      });
+
+      showToast("Фактурата е записана (прототип).");
+      setTimeout(() => { window.location.href = "index.html"; }, 600);
+    }
+
+    document.getElementById("btnSaveInvoice").addEventListener("click", saveInvoice);
+    document.getElementById("btnSaveInvoiceBottom").addEventListener("click", saveInvoice);
+  </script>
+</body>
+</html>

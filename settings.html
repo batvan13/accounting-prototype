@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Настройки</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="bg-light">
+
+  <!-- Topbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-semibold" href="index.html">Счетоводен софтуер</a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topnav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="topnav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="transactions.html">Транзакции</a></li>
+          <li class="nav-item"><a class="nav-link active" href="settings.html">Настройки</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-4">
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2 mb-3">
+      <div>
+        <h3 class="mb-0">Настройки</h3>
+        <div class="text-muted small">Основни данни, осигуряване и настройки за декларации (placeholder).</div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a href="index.html" class="btn btn-outline-secondary">← Назад</a>
+        <button class="btn btn-primary" id="btnSaveSettings">Запиши</button>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- Profile / Business -->
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">Профил / Данни за лицето</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <label class="form-label">Име</label>
+                <input type="text" class="form-control" id="fullName" placeholder="напр. Иван Иванов">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">Имейл</label>
+                <input type="email" class="form-control" id="email" placeholder="name@email.com">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">Телефон (по желание)</label>
+                <input type="text" class="form-control" id="phone" placeholder="+359...">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">Тип регистрация (placeholder)</label>
+                <select class="form-select" id="entityType">
+                  <option value="unknown" selected>Не е уточнено</option>
+                  <option value="self_employed">Самоосигуряващо се лице</option>
+                  <option value="et">ЕТ</option>
+                  <option value="eood">ЕООД</option>
+                  <option value="ood">ООД</option>
+                </select>
+                <div class="form-text">Ще го фиксираме според реалния ти статус + счетоводител.</div>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">ЕИК/БУЛСТАТ (по желание)</label>
+                <input type="text" class="form-control" id="bulstat" placeholder="...">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">Град (по желание)</label>
+                <input type="text" class="form-control" id="city" placeholder="София">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insurance / Taxes -->
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">Осигуряване и данъци (за бъдещи изчисления)</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <label class="form-label">Осигурителен доход (placeholder)</label>
+                <select class="form-select" id="insuranceBaseMode">
+                  <option value="min" selected>Минимален (пример)</option>
+                  <option value="custom">По избор (въведи сума)</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">Сума (ако е „по избор“)</label>
+                <input type="number" step="0.01" class="form-control" id="insuranceBaseValue" placeholder="0.00" disabled>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">Осигурявам се за (placeholder)</label>
+                <select class="form-select" id="insuranceType">
+                  <option value="unknown" selected>Не е уточнено</option>
+                  <option value="pension_health">Пенсия + Здравно</option>
+                  <option value="all">Всички (вкл. ОЗМ)</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <div class="alert alert-secondary mb-0 small">
+                  Тук не правим “истински изчисления” още. Събираме настройките, за да ги ползваме после в Use Case №4
+                  (данъци/осигуровки) когато счетоводителят даде правилата.
+                </div>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">Данъчен режим (placeholder)</label>
+                <select class="form-select" id="taxRegime">
+                  <option value="unknown" selected>Не е уточнено</option>
+                  <option value="patent">Патентен (пример)</option>
+                  <option value="income_tax">Данък върху дохода</option>
+                  <option value="corporate_tax">Корпоративен данък</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">ДДС регистрация</label>
+                <select class="form-select" id="vatRegistered">
+                  <option value="no" selected>Не</option>
+                  <option value="yes">Да</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label">Праг/наблюдение (placeholder)</label>
+                <select class="form-select" id="vatWatchMode">
+                  <option value="off" selected>Изключено</option>
+                  <option value="on">Включено</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Declarations / KEP (placeholder) -->
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">Декларации и КЕП (placeholder)</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label">Подаване на декларации</label>
+                <select class="form-select" id="declarationMode">
+                  <option value="driver_submits" selected>Шофьорът подава с КЕП</option>
+                  <option value="accountant_prepares">Счетоводителят подготвя, шофьорът подписва</option>
+                </select>
+                <div class="form-text">
+                  Юридическата отговорност е на шофьора; целта е софтуерът да подготви данните (според договорката ви).
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">КЕП доставчик (по желание)</label>
+                <input type="text" class="form-control" id="kepProvider" placeholder="напр. Борика / InfoNotary...">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Бележки към счетоводителя (по желание)</label>
+                <textarea class="form-control" id="notesToAccountant" rows="3"
+                          placeholder="напр. 'следи законови промени', 'проверявай отчетите месечно'..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data tools -->
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">Инструменти (за прототип)</div>
+          <div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-outline-dark" id="btnExportSettings" type="button">Експорт настройки (JSON)</button>
+              <button class="btn btn-outline-danger" id="btnResetAll" type="button">Нулирай всичко (localStorage)</button>
+            </div>
+            <div class="form-text mt-2">
+              Само за прототип: да си прехвърляш настройки и да тестваш от нулата.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom actions -->
+      <div class="col-12">
+        <div class="d-flex gap-2 justify-content-end">
+          <a href="index.html" class="btn btn-outline-secondary">Откажи</a>
+          <button class="btn btn-primary" id="btnSaveSettingsBottom">Запиши</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="appToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header">
+        <strong class="me-auto">Система</strong>
+        <small>сега</small>
+        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+      </div>
+      <div class="toast-body" id="toastBody">Готово.</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const LS_SETTINGS = "proto_settings";
+
+    // Toast
+    const toastEl = document.getElementById("appToast");
+    const toastBody = document.getElementById("toastBody");
+    const toast = toastEl ? new bootstrap.Toast(toastEl) : null;
+    function showToast(msg) { if (!toast) return; toastBody.textContent = msg; toast.show(); }
+
+    // Elements
+    const fullName = document.getElementById("fullName");
+    const email = document.getElementById("email");
+    const phone = document.getElementById("phone");
+    const entityType = document.getElementById("entityType");
+    const bulstat = document.getElementById("bulstat");
+    const city = document.getElementById("city");
+
+    const insuranceBaseMode = document.getElementById("insuranceBaseMode");
+    const insuranceBaseValue = document.getElementById("insuranceBaseValue");
+    const insuranceType = document.getElementById("insuranceType");
+    const taxRegime = document.getElementById("taxRegime");
+    const vatRegistered = document.getElementById("vatRegistered");
+    const vatWatchMode = document.getElementById("vatWatchMode");
+
+    const declarationMode = document.getElementById("declarationMode");
+    const kepProvider = document.getElementById("kepProvider");
+    const notesToAccountant = document.getElementById("notesToAccountant");
+
+    function loadSettings() {
+      const raw = localStorage.getItem(LS_SETTINGS);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function saveSettings(obj) {
+      localStorage.setItem(LS_SETTINGS, JSON.stringify(obj));
+    }
+
+    function applyInsuranceMode() {
+      const isCustom = insuranceBaseMode.value === "custom";
+      insuranceBaseValue.disabled = !isCustom;
+      if (!isCustom) insuranceBaseValue.value = "";
+    }
+
+    insuranceBaseMode.addEventListener("change", applyInsuranceMode);
+
+    // Init values (load)
+    const s = loadSettings();
+    if (s) {
+      fullName.value = s.fullName || "";
+      email.value = s.email || "";
+      phone.value = s.phone || "";
+      entityType.value = s.entityType || "unknown";
+      bulstat.value = s.bulstat || "";
+      city.value = s.city || "";
+
+      insuranceBaseMode.value = s.insuranceBaseMode || "min";
+      applyInsuranceMode();
+      insuranceBaseValue.value = s.insuranceBaseValue || "";
+      insuranceType.value = s.insuranceType || "unknown";
+      taxRegime.value = s.taxRegime || "unknown";
+      vatRegistered.value = s.vatRegistered || "no";
+      vatWatchMode.value = s.vatWatchMode || "off";
+
+      declarationMode.value = s.declarationMode || "driver_submits";
+      kepProvider.value = s.kepProvider || "";
+      notesToAccountant.value = s.notesToAccountant || "";
+    } else {
+      applyInsuranceMode();
+    }
+
+    function collect() {
+      return {
+        fullName: fullName.value.trim(),
+        email: email.value.trim(),
+        phone: phone.value.trim(),
+        entityType: entityType.value,
+        bulstat: bulstat.value.trim(),
+        city: city.value.trim(),
+
+        insuranceBaseMode: insuranceBaseMode.value,
+        insuranceBaseValue: insuranceBaseMode.value === "custom" ? (insuranceBaseValue.value ? Number(insuranceBaseValue.value) : null) : null,
+        insuranceType: insuranceType.value,
+        taxRegime: taxRegime.value,
+        vatRegistered: vatRegistered.value,
+        vatWatchMode: vatWatchMode.value,
+
+        declarationMode: declarationMode.value,
+        kepProvider: kepProvider.value.trim(),
+        notesToAccountant: notesToAccountant.value.trim(),
+
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function doSave() {
+      const data = collect();
+      saveSettings(data);
+      showToast("Настройките са записани (прототип).");
+      setTimeout(() => { window.location.href = "index.html"; }, 600);
+    }
+
+    document.getElementById("btnSaveSettings").addEventListener("click", doSave);
+    document.getElementById("btnSaveSettingsBottom").addEventListener("click", doSave);
+
+    // Export settings JSON
+    document.getElementById("btnExportSettings").addEventListener("click", () => {
+      const data = collect();
+      const text = JSON.stringify(data, null, 2);
+      navigator.clipboard.writeText(text)
+        .then(() => showToast("Копирах настройките като JSON в клипборда."))
+        .catch(() => showToast("Не успях да копирам. (браузър ограничение)"));
+    });
+
+    // Reset localStorage (prototype tool)
+    document.getElementById("btnResetAll").addEventListener("click", () => {
+      if (!confirm("Сигурен ли си, че искаш да изтриеш всички прототип данни?")) return;
+      localStorage.clear();
+      showToast("Нулирах всичко.");
+      setTimeout(() => { window.location.reload(); }, 500);
+    });
+  </script>
+</body>
+</html>
